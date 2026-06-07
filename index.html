@@ -15,7 +15,6 @@
   --border-hi: #2a2a38;
   --white: #f0ede8;
   --dim: #52526a;
-  --dimmer: #1e1e28;
   --green: #00e87a;
   --green-bg: rgba(0,232,122,0.06);
   --blue: #4d9fff;
@@ -35,13 +34,14 @@ body { background:var(--bg); color:var(--white); font-family:'Syne',sans-serif; 
 nav {
   width:var(--nav-w); height:100vh; background:var(--surface);
   border-right:1px solid var(--border); display:flex; flex-direction:column;
-  flex-shrink:0; overflow-y:auto;
+  flex-shrink:0; overflow-y:auto; transition:transform 0.25s ease; z-index:200;
 }
 .nav-logo {
   padding:28px 24px 20px; font-size:22px; font-weight:800; letter-spacing:-1px;
-  color:var(--white); border-bottom:1px solid var(--border);
+  color:var(--white); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;
 }
 .nav-logo span { color:var(--green); }
+.nav-close { display:none; cursor:pointer; color:var(--dim); font-size:20px; line-height:1; }
 .nav-section { padding:20px 16px 8px; font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:4px; color:var(--dim); text-transform:uppercase; }
 .nav-item {
   display:flex; align-items:center; gap:10px; padding:10px 16px;
@@ -56,6 +56,21 @@ nav {
 .status-indicator { display:flex; align-items:center; gap:8px; font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--dim); }
 .status-dot { width:6px; height:6px; border-radius:50%; background:var(--green); animation:pulse 2s infinite; }
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* HAMBURGER */
+.hamburger {
+  display:none; position:fixed; top:16px; left:16px; z-index:300;
+  background:var(--surface); border:1px solid var(--border); border-radius:8px;
+  padding:10px 12px; cursor:pointer; flex-direction:column; gap:5px;
+}
+.hamburger span { display:block; width:20px; height:2px; background:var(--white); border-radius:2px; }
+
+/* OVERLAY */
+.nav-overlay {
+  display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6);
+  z-index:150; backdrop-filter:blur(2px);
+}
+.nav-overlay.show { display:block; }
 
 /* MAIN */
 main { flex:1; overflow-y:auto; height:100vh; }
@@ -85,7 +100,6 @@ main { flex:1; overflow-y:auto; height:100vh; }
 .stat-val.amber { color:var(--amber); }
 .stat-val.blue { color:var(--blue); }
 .stat-val.purple { color:var(--purple); }
-.stat-unit { font-size:11px; color:var(--dim); margin-top:4px; font-family:'JetBrains Mono',monospace; }
 
 /* SLIDERS */
 .slider-row { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
@@ -132,7 +146,7 @@ select option { background:var(--panel); }
 .btn-ghost:hover { color:var(--white); border-color:var(--border-hi); }
 .btn-sm { padding:6px 14px; font-size:12px; }
 
-/* INCOME STREAMS */
+/* INCOME */
 .stream-row { display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--border); }
 .stream-row:last-child { border-bottom:none; }
 .stream-num { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--dim); width:24px; }
@@ -143,14 +157,12 @@ select option { background:var(--panel); }
 .stream-status.active { background:var(--green-bg); color:var(--green); }
 .stream-status.building { background:var(--amber-bg); color:var(--amber); }
 .stream-status.planned { background:var(--panel); color:var(--dim); }
-.stream-amount { font-family:'JetBrains Mono',monospace; font-size:14px; color:var(--white); width:80px; text-align:right; }
-.stream-amount input { text-align:right; padding:6px 8px; font-size:13px; }
 
 /* PROGRESS BAR */
 .prog-wrap { height:4px; background:var(--panel); border-radius:99px; overflow:hidden; margin-top:6px; }
 .prog-fill { height:100%; border-radius:99px; background:var(--green); transition:width 0.4s; }
 
-/* BOOK / KNOWLEDGE */
+/* KNOWLEDGE */
 .knowledge-item { padding:16px; background:var(--panel); border:1px solid var(--border); border-radius:8px; margin-bottom:10px; }
 .knowledge-meta { display:flex; justify-content:space-between; align-items:start; margin-bottom:8px; }
 .knowledge-title { font-size:14px; font-weight:700; color:var(--white); }
@@ -172,7 +184,7 @@ select option { background:var(--panel); }
 .wf-desc { font-size:12px; color:var(--dim); font-family:'JetBrains Mono',monospace; margin-top:2px; }
 .wf-phase { font-size:10px; font-family:'JetBrains Mono',monospace; color:var(--dim); letter-spacing:2px; }
 
-/* OBSIDIAN EXPORT */
+/* OBSIDIAN */
 .md-preview { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:16px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--dim); line-height:1.8; max-height:300px; overflow-y:auto; white-space:pre-wrap; word-break:break-word; }
 
 /* SCROLLBAR */
@@ -180,43 +192,61 @@ select option { background:var(--panel); }
 ::-webkit-scrollbar-track { background:transparent; }
 ::-webkit-scrollbar-thumb { background:var(--border-hi); border-radius:99px; }
 
-/* MOBILE */
-@media(max-width:768px) {
-  nav { position:fixed; left:-var(--nav-w); z-index:100; transition:left 0.3s; }
-  nav.open { left:0; }
-  main { width:100%; }
-  .page { padding:24px 20px; }
-  .grid-2, .grid-3, .grid-4 { grid-template-columns:1fr; }
-  .habits-grid { grid-template-columns:1fr; }
-}
-
 .sec-divider { height:1px; background:var(--border); margin:24px 0; }
 .label { font-size:12px; color:var(--dim); font-family:'JetBrains Mono',monospace; margin-bottom:6px; letter-spacing:1px; }
 .row-gap { display:flex; gap:12px; align-items:end; }
 .flex-1 { flex:1; }
+
+/* MOBILE */
+@media(max-width:768px) {
+  .hamburger { display:flex; }
+  .nav-close { display:block; }
+  nav {
+    position:fixed; left:0; top:0; transform:translateX(-100%);
+    width:260px; z-index:200;
+  }
+  nav.open { transform:translateX(0); }
+  main { width:100%; }
+  .page { padding:64px 16px 24px; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns:1fr; }
+  .habits-grid { grid-template-columns:1fr; }
+  .slider-name { width:120px; font-size:12px; }
+  .page-title { font-size:28px; }
+}
 </style>
 </head>
 <body>
 
+<!-- HAMBURGER -->
+<button class="hamburger" onclick="toggleNav()" aria-label="Open menu">
+  <span></span><span></span><span></span>
+</button>
+
+<!-- OVERLAY -->
+<div class="nav-overlay" id="nav-overlay" onclick="closeNav()"></div>
+
 <nav id="nav">
-  <div class="nav-logo">MGY<span>Z</span>N</div>
+  <div class="nav-logo">
+    MGY<span>Z</span>N
+    <span class="nav-close" onclick="closeNav()">✕</span>
+  </div>
 
   <div class="nav-section">Daily</div>
-  <div class="nav-item active" onclick="go('dashboard')"><div class="dot"></div> Dashboard</div>
-  <div class="nav-item" onclick="go('gym')"><div class="dot"></div> Gym Log</div>
-  <div class="nav-item" onclick="go('habits')"><div class="dot"></div> Habits</div>
+  <div class="nav-item active" onclick="go('dashboard',this)"><div class="dot"></div> Dashboard</div>
+  <div class="nav-item" onclick="go('gym',this)"><div class="dot"></div> Gym Log</div>
+  <div class="nav-item" onclick="go('habits',this)"><div class="dot"></div> Habits</div>
 
   <div class="nav-section">Empire</div>
-  <div class="nav-item" onclick="go('income')"><div class="dot"></div> Income Streams</div>
-  <div class="nav-item" onclick="go('workflows')"><div class="dot"></div> n8n Workflows</div>
-  <div class="nav-item" onclick="go('goals')"><div class="dot"></div> Goals</div>
+  <div class="nav-item" onclick="go('income',this)"><div class="dot"></div> Income Streams</div>
+  <div class="nav-item" onclick="go('workflows',this)"><div class="dot"></div> n8n Workflows</div>
+  <div class="nav-item" onclick="go('goals',this)"><div class="dot"></div> Goals</div>
 
   <div class="nav-section">Mind</div>
-  <div class="nav-item" onclick="go('knowledge')"><div class="dot"></div> Knowledge</div>
-  <div class="nav-item" onclick="go('content')"><div class="dot"></div> Content Ideas</div>
+  <div class="nav-item" onclick="go('knowledge',this)"><div class="dot"></div> Knowledge</div>
+  <div class="nav-item" onclick="go('content',this)"><div class="dot"></div> Content Ideas</div>
 
   <div class="nav-section">Export</div>
-  <div class="nav-item" onclick="go('obsidian')"><div class="dot"></div> Obsidian Sync</div>
+  <div class="nav-item" onclick="go('obsidian',this)"><div class="dot"></div> Obsidian Sync</div>
 
   <div class="nav-status">
     <div class="status-indicator"><div class="status-dot"></div> MGYZN-OS LIVE</div>
@@ -225,7 +255,7 @@ select option { background:var(--panel); }
 
 <main>
 
-<!-- ── DASHBOARD ── -->
+<!-- DASHBOARD -->
 <div class="page active" id="page-dashboard">
   <div class="page-header">
     <div class="page-eyebrow">Command Center</div>
@@ -243,17 +273,17 @@ select option { background:var(--panel); }
   <div class="grid-2">
     <div class="card">
       <div class="card-title">Rate Today</div>
-      <div class="slider-row"><span class="slider-name">Energy on wake</span><input type="range" min="1" max="10" value="5" oninput="rate('energy',this.value)"><span class="slider-val" id="rv-energy">5</span></div>
-      <div class="slider-row"><span class="slider-name">Gym session</span><input type="range" min="1" max="10" value="5" oninput="rate('gym',this.value)"><span class="slider-val" id="rv-gym">5</span></div>
-      <div class="slider-row"><span class="slider-name">Empire work</span><input type="range" min="1" max="10" value="5" oninput="rate('empire',this.value)"><span class="slider-val" id="rv-empire">5</span></div>
-      <div class="slider-row"><span class="slider-name">Knowledge input</span><input type="range" min="1" max="10" value="5" oninput="rate('mind',this.value)"><span class="slider-val" id="rv-mind">5</span></div>
+      <div class="slider-row"><span class="slider-name">Energy on wake</span><input type="range" min="1" max="10" value="5" id="sl-energy" oninput="rate('energy',this.value)"><span class="slider-val" id="rv-energy">5</span></div>
+      <div class="slider-row"><span class="slider-name">Gym session</span><input type="range" min="1" max="10" value="5" id="sl-gym" oninput="rate('gym',this.value)"><span class="slider-val" id="rv-gym">5</span></div>
+      <div class="slider-row"><span class="slider-name">Empire work</span><input type="range" min="1" max="10" value="5" id="sl-empire" oninput="rate('empire',this.value)"><span class="slider-val" id="rv-empire">5</span></div>
+      <div class="slider-row"><span class="slider-name">Knowledge input</span><input type="range" min="1" max="10" value="5" id="sl-mind" oninput="rate('mind',this.value)"><span class="slider-val" id="rv-mind">5</span></div>
     </div>
     <div class="card">
       <div class="card-title">Body Weight</div>
       <div class="row-gap" style="margin-bottom:12px;">
         <div class="flex-1">
           <div class="label">Today's weight (kg)</div>
-          <input type="number" id="body-weight" placeholder="75.0" step="0.1" min="50" max="150" oninput="updateWeight(this.value)">
+          <input type="number" id="body-weight" placeholder="94" step="0.1" min="50" max="150" oninput="updateWeight(this.value)">
         </div>
         <div style="text-align:center;padding:10px 16px;background:var(--panel);border:1px solid var(--border);border-radius:8px;">
           <div class="label">Target</div>
@@ -261,10 +291,9 @@ select option { background:var(--panel); }
           <div style="font-size:11px;color:var(--dim);">kg</div>
         </div>
       </div>
-      <div class="label">Progress to 80kg</div>
+      <div class="label">Cut progress → 80kg</div>
       <div class="prog-wrap"><div class="prog-fill" id="weight-bar" style="width:0%"></div></div>
-      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);margin-top:6px;" id="weight-pct">— % to goal</div>
-
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);margin-top:6px;" id="weight-pct">— kg to go</div>
       <div class="sec-divider"></div>
       <div class="label">Today's win</div>
       <textarea id="note-win" placeholder="Best thing you did today..."></textarea>
@@ -275,20 +304,19 @@ select option { background:var(--panel); }
     </div>
   </div>
 
-  <div style="margin-top:16px;display:flex;gap:12px;justify-content:flex-end;">
+  <div style="margin-top:16px;display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;">
     <button class="btn btn-ghost" onclick="exportToday()">Export to Obsidian</button>
     <button class="btn btn-green" onclick="saveDay()">Save Today's Log</button>
   </div>
 </div>
 
-<!-- ── GYM ── -->
+<!-- GYM -->
 <div class="page" id="page-gym">
   <div class="page-header">
     <div class="page-eyebrow">03 · Body</div>
     <div class="page-title">Gym Log</div>
     <div class="page-sub">Track every session. Know when to progress.</div>
   </div>
-
   <div class="card">
     <div class="card-title">Today's Session</div>
     <div class="row-gap" style="margin-bottom:16px;">
@@ -304,11 +332,10 @@ select option { background:var(--panel); }
         </select>
       </div>
       <div>
-        <div class="label">Session Quality</div>
+        <div class="label">Quality</div>
         <input type="number" id="gym-quality" min="1" max="10" placeholder="8" style="width:80px;">
       </div>
     </div>
-
     <table class="gym-tbl">
       <thead><tr><th>Exercise</th><th>Weight kg</th><th>Set 1</th><th>Set 2</th><th>Set 3</th><th>Set 4</th><th>Notes</th></tr></thead>
       <tbody id="gym-body">
@@ -322,24 +349,22 @@ select option { background:var(--panel); }
       <button class="btn btn-green btn-sm" onclick="saveGym()">Save Session</button>
     </div>
   </div>
-
   <div class="card">
-    <div class="card-title">Overload Check</div>
+    <div class="card-title">Progressive Overload Rule</div>
     <div style="font-size:13px;color:var(--dim);font-family:'JetBrains Mono',monospace;line-height:1.8;">
-      Rule: every session, aim to increase <span style="color:var(--white);">weight OR reps</span> on at least one exercise.<br>
-      If you hit all target reps for 2 sessions in a row → <span style="color:var(--green);">increase weight next session.</span>
+      Every session: increase <span style="color:var(--white);">weight OR reps</span> on at least one exercise.<br>
+      Hit all target reps 2 sessions in a row → <span style="color:var(--green);">increase weight next session.</span>
     </div>
   </div>
 </div>
 
-<!-- ── HABITS ── -->
+<!-- HABITS -->
 <div class="page" id="page-habits">
   <div class="page-header">
     <div class="page-eyebrow">Daily System</div>
     <div class="page-title">Habits</div>
-    <div class="page-sub">Tap to check off. Saved automatically.</div>
+    <div class="page-sub">Tap to check off. Saved with your daily log.</div>
   </div>
-
   <div class="card">
     <div class="card-title">Today's Non-Negotiables</div>
     <div class="habits-grid" id="habits-grid">
@@ -359,20 +384,18 @@ select option { background:var(--panel); }
   </div>
 </div>
 
-<!-- ── INCOME ── -->
+<!-- INCOME -->
 <div class="page" id="page-income">
   <div class="page-header">
     <div class="page-eyebrow">01 · Empire</div>
     <div class="page-title">Income Streams</div>
     <div class="page-sub">7 streams. Build in order.</div>
   </div>
-
   <div class="grid-3" style="margin-bottom:16px;">
     <div class="stat"><div class="stat-label">Total Monthly</div><div class="stat-val green" id="total-income">$0</div></div>
-    <div class="stat"><div class="stat-label">Active Streams</div><div class="stat-val amber" id="active-streams">1</div></div>
+    <div class="stat"><div class="stat-label">Active Streams</div><div class="stat-val amber" id="active-streams">0</div></div>
     <div class="stat"><div class="stat-label">Target</div><div class="stat-val blue">$7k+</div></div>
   </div>
-
   <div class="card">
     <div class="card-title">All Streams</div>
     <div id="streams-list">
@@ -388,123 +411,89 @@ select option { background:var(--panel); }
   </div>
 </div>
 
-<!-- ── WORKFLOWS ── -->
+<!-- WORKFLOWS -->
 <div class="page" id="page-workflows">
   <div class="page-header">
     <div class="page-eyebrow">01 · Empire</div>
     <div class="page-title">n8n Workflows</div>
     <div class="page-sub">Your automation empire. Build one at a time.</div>
   </div>
-
   <div class="card">
     <div class="card-title">Workflow Status</div>
     <div class="wf-row"><div class="wf-status-dot live"></div><div class="flex-1"><div class="wf-name">Morning Brief Bot</div><div class="wf-desc">7AM cron → tasks + quote → Telegram</div></div><span class="wf-phase">LIVE</span></div>
     <div class="wf-row"><div class="wf-status-dot live"></div><div class="flex-1"><div class="wf-name">Daily Accountability Bot</div><div class="wf-desc">10PM → reflection prompt → Claude scores → Sheets</div></div><span class="wf-phase">LIVE</span></div>
-    <div class="wf-row"><div class="wf-status-dot build"></div><div class="flex-1"><div class="wf-name">Gym Logger Bot</div><div class="wf-desc">Telegram message → parse → Sheets → overload check</div></div><span class="wf-phase">NEXT BUILD</span></div>
-    <div class="wf-row"><div class="wf-status-dot build"></div><div class="flex-1"><div class="wf-name">Random Discipline Reminders</div><div class="wf-desc">Random times → Claude generates reminder → Telegram</div></div><span class="wf-phase">NEXT BUILD</span></div>
+    <div class="wf-row"><div class="wf-status-dot build"></div><div class="flex-1"><div class="wf-name">Gym Logger Bot</div><div class="wf-desc">Telegram message → parse → Sheets → overload check</div></div><span class="wf-phase">NEXT</span></div>
+    <div class="wf-row"><div class="wf-status-dot build"></div><div class="flex-1"><div class="wf-name">Random Discipline Reminders</div><div class="wf-desc">Random times → Claude generates reminder → Telegram</div></div><span class="wf-phase">NEXT</span></div>
     <div class="wf-row"><div class="wf-status-dot plan"></div><div class="flex-1"><div class="wf-name">Weekly AI Life Review</div><div class="wf-desc">Friday → pulls all data → Claude report → Telegram</div></div><span class="wf-phase">Q2</span></div>
     <div class="wf-row"><div class="wf-status-dot plan"></div><div class="flex-1"><div class="wf-name">Content Idea Pipeline</div><div class="wf-desc">Voice note → Whisper → Claude → Obsidian</div></div><span class="wf-phase">Q2</span></div>
     <div class="wf-row"><div class="wf-status-dot plan"></div><div class="flex-1"><div class="wf-name">Client Outreach Machine</div><div class="wf-desc">Scrape leads → Claude pitch → approve → send</div></div><span class="wf-phase">Q3</span></div>
     <div class="wf-row"><div class="wf-status-dot plan"></div><div class="flex-1"><div class="wf-name">Income Dashboard Auto-Report</div><div class="wf-desc">1st of month → all data → Claude analysis → Telegram</div></div><span class="wf-phase">Q3</span></div>
   </div>
-
   <div class="card">
     <div class="card-title">Log a New Workflow</div>
     <div class="grid-2" style="gap:12px;margin-bottom:12px;">
       <div><div class="label">Workflow Name</div><input type="text" id="wf-name" placeholder="e.g. Lead Scraper"></div>
       <div><div class="label">Status</div>
-        <select id="wf-status">
-          <option value="live">Live</option>
-          <option value="building">Building</option>
-          <option value="planned">Planned</option>
-        </select>
+        <select id="wf-status"><option value="live">Live</option><option value="build">Building</option><option value="plan">Planned</option></select>
       </div>
     </div>
     <div class="label">Description</div>
-    <textarea id="wf-desc" placeholder="What does this workflow do?"></textarea>
+    <textarea id="wf-desc-input" placeholder="What does this workflow do?"></textarea>
     <div style="margin-top:10px;text-align:right;"><button class="btn btn-green btn-sm" onclick="saveWorkflow()">Add Workflow</button></div>
     <div id="wf-saved-list" style="margin-top:16px;"></div>
   </div>
 </div>
 
-<!-- ── GOALS ── -->
+<!-- GOALS -->
 <div class="page" id="page-goals">
   <div class="page-header">
     <div class="page-eyebrow">Vision</div>
     <div class="page-title">Goals 2025–2026</div>
     <div class="page-sub">The big picture. Check off as you conquer.</div>
   </div>
-
   <div class="grid-2">
-    <div class="card">
-      <div class="card-title">Financial</div>
-      <div id="goals-financial"></div>
-    </div>
-    <div class="card">
-      <div class="card-title">Physical</div>
-      <div id="goals-physical"></div>
-    </div>
-    <div class="card">
-      <div class="card-title">Knowledge</div>
-      <div id="goals-knowledge"></div>
-    </div>
-    <div class="card">
-      <div class="card-title">Brand — MGYZN</div>
-      <div id="goals-brand"></div>
-    </div>
+    <div class="card"><div class="card-title">Financial</div><div id="goals-financial"></div></div>
+    <div class="card"><div class="card-title">Physical</div><div id="goals-physical"></div></div>
+    <div class="card"><div class="card-title">Knowledge</div><div id="goals-knowledge"></div></div>
+    <div class="card"><div class="card-title">Brand — MGYZN</div><div id="goals-brand"></div></div>
   </div>
 </div>
 
-<!-- ── KNOWLEDGE ── -->
+<!-- KNOWLEDGE -->
 <div class="page" id="page-knowledge">
   <div class="page-header">
     <div class="page-eyebrow">02 · Mind</div>
     <div class="page-title">Knowledge Vault</div>
     <div class="page-sub">Books, ideas, principles. Your mental library.</div>
   </div>
-
   <div class="card">
     <div class="card-title">Add Entry</div>
     <div class="grid-2" style="gap:12px;margin-bottom:12px;">
       <div><div class="label">Title / Book Name</div><input type="text" id="k-title" placeholder="e.g. Meditations — Marcus Aurelius"></div>
       <div><div class="label">Type</div>
-        <select id="k-type">
-          <option>Book Note</option>
-          <option>Podcast Insight</option>
-          <option>Article</option>
-          <option>Concept</option>
-          <option>Principle</option>
-          <option>Quote</option>
-        </select>
+        <select id="k-type"><option>Book Note</option><option>Podcast Insight</option><option>Article</option><option>Concept</option><option>Principle</option><option>Quote</option></select>
       </div>
     </div>
     <div class="label">Key Insight</div>
     <textarea id="k-insight" placeholder="What did you learn? Write it in your own words."></textarea>
     <div style="margin-top:10px;text-align:right;"><button class="btn btn-green btn-sm" onclick="saveKnowledge()">Save to Vault</button></div>
   </div>
-
   <div id="knowledge-list"></div>
 </div>
 
-<!-- ── CONTENT IDEAS ── -->
+<!-- CONTENT IDEAS -->
 <div class="page" id="page-content">
   <div class="page-header">
     <div class="page-eyebrow">04 · Brand</div>
     <div class="page-title">Content Ideas</div>
     <div class="page-sub">Capture every idea. Execute the best ones.</div>
   </div>
-
   <div class="card">
     <div class="card-title">New Idea</div>
     <div class="grid-2" style="gap:12px;margin-bottom:12px;">
       <div><div class="label">Idea / Title</div><input type="text" id="ci-title" placeholder="e.g. How I built my AI empire for free"></div>
       <div><div class="label">Platform</div>
-        <select id="ci-platform">
-          <option>YouTube</option>
-          <option>Instagram Reel</option>
-          <option>Twitch</option>
-          <option>All Platforms</option>
-        </select>
+        <select id="ci-platform"><option>YouTube</option><option>Instagram Reel</option><option>Twitch</option><option>All Platforms</option></select>
       </div>
     </div>
     <div class="label">Hook (first 3 seconds)</div>
@@ -513,33 +502,30 @@ select option { background:var(--panel); }
     <textarea id="ci-msg" placeholder="One thing the viewer walks away knowing..."></textarea>
     <div style="margin-top:10px;text-align:right;"><button class="btn btn-green btn-sm" onclick="saveContent()">Save Idea</button></div>
   </div>
-
   <div id="content-list"></div>
 </div>
 
-<!-- ── OBSIDIAN SYNC ── -->
+<!-- OBSIDIAN SYNC -->
 <div class="page" id="page-obsidian">
   <div class="page-header">
     <div class="page-eyebrow">Export</div>
     <div class="page-title">Obsidian Sync</div>
     <div class="page-sub">Generate markdown. Paste into your vault.</div>
   </div>
-
   <div class="card">
     <div class="card-title">Today's Daily Note — Markdown</div>
     <div class="md-preview" id="obsidian-preview">Click "Generate" to create today's Obsidian note...</div>
-    <div style="margin-top:12px;display:flex;gap:10px;">
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
       <button class="btn btn-ghost btn-sm" onclick="generateObsidian()">Generate</button>
       <button class="btn btn-green btn-sm" onclick="copyObsidian()">Copy to Clipboard</button>
     </div>
     <div style="margin-top:16px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--dim);line-height:1.8;">
-      After copying → open Obsidian → go to <span style="color:var(--white);">00 - COMMAND/Templates</span> → create new note with today's date → paste.
+      After copying → open Obsidian → <span style="color:var(--white);">00 - COMMAND</span> → new note with today's date → paste.
     </div>
   </div>
 </div>
 
 </main>
-
 <div id="toast"></div>
 
 <script>
@@ -556,18 +542,30 @@ let workflowItems = [];
 
 document.getElementById('dash-date').textContent = new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 
-function go(page) {
+// NAV
+function toggleNav() {
+  document.getElementById('nav').classList.toggle('open');
+  document.getElementById('nav-overlay').classList.toggle('show');
+}
+function closeNav() {
+  document.getElementById('nav').classList.remove('open');
+  document.getElementById('nav-overlay').classList.remove('show');
+}
+function go(page, el) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
-  event.currentTarget.classList.add('active');
+  if(el) el.classList.add('active');
+  closeNav();
 }
 
-function toast(msg) {
+function toast(msg, isErr) {
   const t = document.getElementById('toast');
   t.textContent = msg;
+  t.style.background = isErr ? '#ff4d6a' : 'var(--green)';
+  t.style.color = '#000';
   t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'),2500);
+  setTimeout(()=>t.classList.remove('show'), 2800);
 }
 
 function scoreColor(v) {
@@ -588,19 +586,26 @@ function rate(key, val) {
 
 function updateWeight(val) {
   val = parseFloat(val)||0;
-  const start=65, target=80;
-  const pct = Math.min(100,Math.max(0,Math.round(((val-start)/(target-start))*100)));
+  // Cutting from high to 80kg — progress = how much you've lost toward goal
+  const startWeight = 100; // assume starting high
+  const target = 80;
+  let pct = 0;
+  if(val > target) {
+    pct = Math.min(100, Math.round(((startWeight - val) / (startWeight - target)) * 100));
+  } else {
+    pct = 100;
+  }
+  pct = Math.max(0, pct);
   document.getElementById('weight-bar').style.width = pct+'%';
-  document.getElementById('weight-pct').textContent = pct+'% to goal ('+val+'kg → 80kg)';
+  const toGo = val > target ? (val - target).toFixed(1) : 0;
+  document.getElementById('weight-pct').textContent = toGo > 0 ? toGo+'kg to go ('+val+'kg → 80kg)' : 'Goal reached! 🎯';
 }
 
 function toggleHabit(el) {
   el.classList.toggle('done');
-  const check = el.querySelector('.habit-check');
-  check.textContent = el.classList.contains('done') ? '✓' : '';
+  el.querySelector('.habit-check').textContent = el.classList.contains('done') ? '✓' : '';
   habits[el.dataset.key] = el.classList.contains('done');
-  const done = document.querySelectorAll('.habit.done').length;
-  document.getElementById('habit-count').textContent = done;
+  document.getElementById('habit-count').textContent = document.querySelectorAll('.habit.done').length;
 }
 
 function addGymRow() {
@@ -623,8 +628,7 @@ function getGymData() {
 }
 
 function calcIncome() {
-  let total = 0;
-  let active = 0;
+  let total = 0, active = 0;
   document.querySelectorAll('.stream-amt').forEach(inp => {
     const val = parseFloat(inp.value)||0;
     total += val;
@@ -634,15 +638,66 @@ function calcIncome() {
   document.getElementById('active-streams').textContent = active;
 }
 
+// LOAD today's data from Supabase on startup
+async function loadToday() {
+  const { data, error } = await sb.from('daily_logs').select('*').eq('date', today).single();
+  if(error || !data) return;
+
+  // Restore sliders
+  const fields = { energy:'energy', gym_score:'gym', empire_score:'empire', mind_score:'mind' };
+  for(const [col, key] of Object.entries(fields)) {
+    if(data[col]) {
+      scores[key] = data[col];
+      document.getElementById('sl-'+key).value = data[col];
+      rate(key, data[col]);
+    }
+  }
+
+  // Restore weight
+  if(data.body_weight) {
+    document.getElementById('body-weight').value = data.body_weight;
+    updateWeight(data.body_weight);
+  }
+
+  // Restore notes
+  if(data.win_today) document.getElementById('note-win').value = data.win_today;
+  if(data.tomorrow_priority) document.getElementById('note-tomorrow').value = data.tomorrow_priority;
+
+  // Restore muscle group
+  if(data.muscle_group) document.getElementById('muscle-group').value = data.muscle_group;
+
+  // Restore habits
+  if(data.habits) {
+    Object.entries(data.habits).forEach(([key, val]) => {
+      const el = document.querySelector(`.habit[data-key="${key}"]`);
+      if(el && val) {
+        el.classList.add('done');
+        el.querySelector('.habit-check').textContent = '✓';
+        habits[key] = true;
+      }
+    });
+    document.getElementById('habit-count').textContent = document.querySelectorAll('.habit.done').length;
+  }
+
+  // Restore gym exercises
+  if(data.gym_exercises && data.gym_exercises.length) {
+    const tbody = document.getElementById('gym-body');
+    tbody.innerHTML = '';
+    data.gym_exercises.forEach(e => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><input type="text" value="${e.exercise||''}"></td><td><input type="text" value="${e.weight||''}"></td><td><input type="text" value="${e.s1||''}"></td><td><input type="text" value="${e.s2||''}"></td><td><input type="text" value="${e.s3||''}"></td><td><input type="text" value="${e.s4||''}"></td><td><input type="text" value="${e.notes||''}"></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+}
+
 async function saveDay() {
   const payload = {
     date: today,
-    energy: scores.energy,
-    gym_score: scores.gym,
-    empire_score: scores.empire,
-    mind_score: scores.mind,
+    energy: scores.energy, gym_score: scores.gym,
+    empire_score: scores.empire, mind_score: scores.mind,
     body_weight: parseFloat(document.getElementById('body-weight').value)||null,
-    muscle_group: document.getElementById('muscle-group')?.value||null,
+    muscle_group: document.getElementById('muscle-group').value||null,
     gym_exercises: getGymData(),
     habits: habits,
     win_today: document.getElementById('note-win').value,
@@ -650,41 +705,39 @@ async function saveDay() {
     overall_score: Math.round((scores.energy+scores.gym+scores.empire+scores.mind)/4)
   };
   const { error } = await sb.from('daily_logs').upsert(payload, { onConflict:'date' });
-  if(error) { toast('Error saving. Check console.'); console.error(error); }
+  if(error) { toast('Error saving — check console.', true); console.error(error); }
   else toast('Day saved to Supabase ✓');
 }
 
 async function saveGym() {
-  const payload = {
+  const { error } = await sb.from('daily_logs').upsert({
     date: today,
     muscle_group: document.getElementById('muscle-group').value,
-    gym_exercises: getGymData(),
-  };
-  const { error } = await sb.from('daily_logs').upsert(payload, { onConflict:'date' });
-  if(error) toast('Error saving gym log.');
+    gym_exercises: getGymData()
+  }, { onConflict:'date' });
+  if(error) toast('Error saving gym log.', true);
   else toast('Gym session saved ✓');
 }
 
 async function saveHabits() {
   const { error } = await sb.from('daily_logs').upsert({ date:today, habits }, { onConflict:'date' });
-  if(error) toast('Error saving habits.');
+  if(error) toast('Error saving habits.', true);
   else toast('Habits saved ✓');
 }
 
-async function saveIncome() {
+function saveIncome() {
   const streams = {};
   document.querySelectorAll('.stream-amt').forEach(inp => { streams[inp.dataset.stream] = parseFloat(inp.value)||0; });
   localStorage.setItem('mgyzn_income', JSON.stringify(streams));
   toast('Income data saved ✓');
 }
 
-async function saveKnowledge() {
+function saveKnowledge() {
   const title = document.getElementById('k-title').value.trim();
   const type = document.getElementById('k-type').value;
   const insight = document.getElementById('k-insight').value.trim();
-  if(!title||!insight) { toast('Fill in title and insight.'); return; }
-  const item = { id:Date.now(), title, type, insight, date:today };
-  knowledgeItems.unshift(item);
+  if(!title||!insight) { toast('Fill in title and insight.', true); return; }
+  knowledgeItems.unshift({ id:Date.now(), title, type, insight, date:today });
   localStorage.setItem('mgyzn_knowledge', JSON.stringify(knowledgeItems));
   document.getElementById('k-title').value='';
   document.getElementById('k-insight').value='';
@@ -693,26 +746,18 @@ async function saveKnowledge() {
 }
 
 function renderKnowledge() {
-  const list = document.getElementById('knowledge-list');
-  list.innerHTML = knowledgeItems.map(k=>`
+  document.getElementById('knowledge-list').innerHTML = knowledgeItems.map(k=>`
     <div class="knowledge-item">
-      <div class="knowledge-meta">
-        <div class="knowledge-title">${k.title}</div>
-        <span class="knowledge-tag">${k.type}</span>
-      </div>
+      <div class="knowledge-meta"><div class="knowledge-title">${k.title}</div><span class="knowledge-tag">${k.type}</span></div>
       <div class="knowledge-body">${k.insight}</div>
       <div style="font-size:11px;color:var(--dim);margin-top:8px;font-family:'JetBrains Mono',monospace;">${k.date}</div>
     </div>`).join('');
 }
 
-async function saveContent() {
+function saveContent() {
   const title = document.getElementById('ci-title').value.trim();
-  const platform = document.getElementById('ci-platform').value;
-  const hook = document.getElementById('ci-hook').value.trim();
-  const msg = document.getElementById('ci-msg').value.trim();
-  if(!title) { toast('Add a title.'); return; }
-  const item = { id:Date.now(), title, platform, hook, msg, date:today };
-  contentItems.unshift(item);
+  if(!title) { toast('Add a title.', true); return; }
+  contentItems.unshift({ id:Date.now(), title, platform:document.getElementById('ci-platform').value, hook:document.getElementById('ci-hook').value.trim(), msg:document.getElementById('ci-msg').value.trim(), date:today });
   localStorage.setItem('mgyzn_content', JSON.stringify(contentItems));
   document.getElementById('ci-title').value='';
   document.getElementById('ci-hook').value='';
@@ -722,13 +767,9 @@ async function saveContent() {
 }
 
 function renderContent() {
-  const list = document.getElementById('content-list');
-  list.innerHTML = contentItems.map(c=>`
+  document.getElementById('content-list').innerHTML = contentItems.map(c=>`
     <div class="knowledge-item">
-      <div class="knowledge-meta">
-        <div class="knowledge-title">${c.title}</div>
-        <span class="knowledge-tag" style="background:var(--blue-bg);color:var(--blue);">${c.platform}</span>
-      </div>
+      <div class="knowledge-meta"><div class="knowledge-title">${c.title}</div><span class="knowledge-tag" style="background:var(--blue-bg);color:var(--blue);">${c.platform}</span></div>
       ${c.hook?`<div class="knowledge-body" style="color:var(--white);margin-bottom:4px;">Hook: ${c.hook}</div>`:''}
       ${c.msg?`<div class="knowledge-body">${c.msg}</div>`:''}
       <div style="font-size:11px;color:var(--dim);margin-top:8px;font-family:'JetBrains Mono',monospace;">${c.date}</div>
@@ -737,14 +778,11 @@ function renderContent() {
 
 function saveWorkflow() {
   const name = document.getElementById('wf-name').value.trim();
-  const status = document.getElementById('wf-status').value;
-  const desc = document.getElementById('wf-desc').value.trim();
-  if(!name) { toast('Add a workflow name.'); return; }
-  const item = { id:Date.now(), name, status, desc, date:today };
-  workflowItems.unshift(item);
+  if(!name) { toast('Add a workflow name.', true); return; }
+  workflowItems.unshift({ id:Date.now(), name, status:document.getElementById('wf-status').value, desc:document.getElementById('wf-desc-input').value.trim(), date:today });
   localStorage.setItem('mgyzn_workflows', JSON.stringify(workflowItems));
   document.getElementById('wf-name').value='';
-  document.getElementById('wf-desc').value='';
+  document.getElementById('wf-desc-input').value='';
   renderWorkflows();
   toast('Workflow logged ✓');
 }
@@ -762,10 +800,10 @@ function renderWorkflows() {
 
 function initGoals() {
   const goals = {
-    financial:[['First freelance client — Month 3',false],['$1,000/month outside salary — Month 4',false],['$3,000/month total — Month 6',false],['$7,000–$10,000/month — Month 12',false],['7 income streams running',false]],
-    physical:[['Reach 80kg — clean mass',false],['6/6 gym days per week',false],['Modeling portfolio shoot',false],['Outreach to agencies — Month 12',false]],
-    knowledge:[['12 books this year (1/month)',false],['Finish Marcus Aurelius — Meditations',false],['Study one philosophy concept per week',false],['Daily podcast during commute',false]],
-    brand:[['YouTube channel launched',false],['First 10 videos published',false],['1,000 subscribers',false],['Twitch first stream',false],['Instagram content consistent',false]]
+    financial:[['First freelance client — Month 3'],['$1,000/month outside salary — Month 4'],['$3,000/month total — Month 6'],['$7,000–$10,000/month — Month 12'],['7 income streams running']],
+    physical:[['Reach 80kg — clean cut'],['6/6 gym days per week'],['Modeling portfolio shoot'],['Outreach to agencies — Month 12']],
+    knowledge:[['12 books this year (1/month)'],['Finish Marcus Aurelius — Meditations'],['Study one philosophy concept per week'],['Daily podcast during commute']],
+    brand:[['YouTube channel launched'],['First 10 videos published'],['1,000 subscribers'],['Twitch first stream'],['Instagram content consistent']]
   };
   const saved = JSON.parse(localStorage.getItem('mgyzn_goals')||'{}');
   ['financial','physical','knowledge','brand'].forEach(cat=>{
@@ -773,35 +811,29 @@ function initGoals() {
     el.innerHTML = goals[cat].map((g,i)=>{
       const key=cat+'_'+i;
       const done = saved[key]||false;
-      return `<div class="habit" style="margin-bottom:8px;" onclick="toggleGoal(this,'${key}')" data-key="${key}" ${done?'class="habit done"':''}>
+      return `<div class="habit${done?' done':''}" style="margin-bottom:8px;" onclick="toggleGoal(this,'${key}')" data-key="${key}">
         <div class="habit-check">${done?'✓':''}</div>
         <span class="habit-label">${g[0]}</span>
       </div>`;
     }).join('');
-    el.querySelectorAll('.habit').forEach(h=>{
-      if(saved[h.dataset.key]) h.classList.add('done');
-    });
   });
 }
 
 function toggleGoal(el, key) {
   el.classList.toggle('done');
-  const check = el.querySelector('.habit-check');
-  check.textContent = el.classList.contains('done')?'✓':'';
+  el.querySelector('.habit-check').textContent = el.classList.contains('done')?'✓':'';
   const saved = JSON.parse(localStorage.getItem('mgyzn_goals')||'{}');
   saved[key] = el.classList.contains('done');
   localStorage.setItem('mgyzn_goals', JSON.stringify(saved));
 }
 
 function generateObsidian() {
-  const date = today;
-  const win = document.getElementById('note-win').value || '—';
-  const tomorrow = document.getElementById('note-tomorrow').value || '—';
+  const win = document.getElementById('note-win').value||'—';
+  const tomorrow = document.getElementById('note-tomorrow').value||'—';
   const exercises = getGymData();
   const gymTable = exercises.length ? exercises.map(e=>`| ${e.exercise} | ${e.weight}kg | ${e.s1} | ${e.s2} | ${e.s3} | ${e.s4} | ${e.notes} |`).join('\n') : '| — | — | — | — | — | — | — |';
-  const habitList = Object.entries(habits).map(([k,v])=>`- [${v?'x':' '}] ${k}`).join('\n') || '- [ ] no habits logged';
-
-  const md = `# Daily Note — ${date}
+  const habitList = Object.entries(habits).map(([k,v])=>`- [${v?'x':' '}] ${k}`).join('\n')||'- [ ] no habits logged';
+  const md = `# Daily Note — ${today}
 **Overall Score:** ${Math.round((scores.energy+scores.gym+scores.empire+scores.mind)/4)}/10
 
 ---
@@ -818,7 +850,7 @@ function generateObsidian() {
 ${document.getElementById('body-weight').value||'—'} kg → Target: 80kg
 
 ## Gym Session
-**Muscle Group:** ${document.getElementById('muscle-group')?.value||'—'}
+**Muscle Group:** ${document.getElementById('muscle-group').value||'—'}
 
 | Exercise | Weight | Set 1 | Set 2 | Set 3 | Set 4 | Notes |
 |----------|--------|-------|-------|-------|-------|-------|
@@ -834,35 +866,42 @@ ${win}
 ${tomorrow}
 
 ---
-*Tags: #daily #${date.slice(0,7)}*`;
-
+*Tags: #daily #${today.slice(0,7)}*`;
   document.getElementById('obsidian-preview').textContent = md;
 }
 
 function copyObsidian() {
   const text = document.getElementById('obsidian-preview').textContent;
-  if(text.includes('Click "Generate"')) { toast('Generate the note first.'); return; }
+  if(text.includes('Click "Generate"')) { toast('Generate the note first.', true); return; }
   navigator.clipboard.writeText(text).then(()=>toast('Copied to clipboard ✓'));
 }
 
 function exportToday() {
   generateObsidian();
-  go('obsidian');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-obsidian').classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
-  toast('Go to Obsidian Sync to copy your note.');
 }
 
 function loadLocal() {
   knowledgeItems = JSON.parse(localStorage.getItem('mgyzn_knowledge')||'[]');
   contentItems = JSON.parse(localStorage.getItem('mgyzn_content')||'[]');
   workflowItems = JSON.parse(localStorage.getItem('mgyzn_workflows')||'[]');
+  const income = JSON.parse(localStorage.getItem('mgyzn_income')||'{}');
+  Object.entries(income).forEach(([stream, val])=>{
+    const inp = document.querySelector(`.stream-amt[data-stream="${stream}"]`);
+    if(inp) { inp.value = val; }
+  });
+  calcIncome();
   renderKnowledge();
   renderContent();
   renderWorkflows();
 }
 
+// INIT
 loadLocal();
 initGoals();
+loadToday(); // load from Supabase
 </script>
 </body>
 </html>
